@@ -6,7 +6,7 @@
 
 东芝 dynabook G83/HS（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Sequoia（15.8.x）与 macOS Tahoe（26.7+）。基于 OpenCore 1.0.8 RELEASE。
 
-**1.5.0 核显与睡眠组件更新**：核显升级为 Dynabook WhateverXe 0.8.5 eDP 修复版，启动参数新增 `-wex-edp-rate-auto`；睡眠组件 S0ixStandby 更新至 0.5.15。图形组件继续配套 Graphics 0.4.5，其余驱动与配置沿用 1.4.9。详见 [1.5.0 更新说明](docs/releases/1.5.0.md)。
+**1.5.1 核显与睡眠组件更新**：核显升级到 Dynabook WhateverXe 0.8.6，S0ixStandby 更新到 0.5.19，并加入 `-s0ixd3`。图形组件继续配套 Graphics 0.4.5。详见 [1.5.1 更新说明](docs/releases/1.5.1.md)。
 
 ## 1. 最低系统要求
 
@@ -17,7 +17,7 @@
 | macOS Sequoia | 15.8.x |
 | macOS Tahoe | 26.7 或更新 |
 
-- Tahoe：上游 WhateverXe 对 Tahoe 的门槛即 26.7+（本机 26.7.2 实测通过）
+- Tahoe：上游 WhateverXe 对 Tahoe 的门槛即 26.7+（本机旧版 EFI 已在 26.7.2 验证，1.5.1 尚未复测 Tahoe）
 - Sequoia：macOS 15.8.x 实测通过
 - OpenCore 1.0.8 RELEASE 或等价版本
 
@@ -44,8 +44,8 @@
 | 有线网卡 | ✅ | IntelMausi |
 | USB | ✅ | USBToolBox + UTBMap 定制端口表 |
 | TF（microSD）卡槽 | ✅ | Realtek RTS522A（`10ec:522a`），1.4.8 更新为 `RealtekCardReader.kext` 0.9.8，以改善睡眠期间的稳定性。1.4.9 启用 RealtekCardReaderFriend 1.0.5，让“系统信息”正常显示内置读卡器。旧版已实测插卡识别与挂载，本次未单独复测读写。 |
-| 内屏（息屏）唤醒 | ✅ | 熄屏后可正常恢复 |
-| 睡眠唤醒 | ✅ | 1.4.8 改善异常循环唤醒；本机 Sequoia 15.8.2 已实测菜单睡眠、合盖睡眠、电源键及开盖唤醒。长时间待机耗电仍需验证。 |
+| 内屏（息屏）唤醒 | ✅ | 旧版已验证熄屏恢复，1.5.1 的长时间熄屏场景待复测。 |
+| 睡眠唤醒 | ✅ | 本机 Sequoia 15.8.2 已验证本版驱动及配置下的电池合盖睡眠和开盖唤醒。接电合盖及长时间待机待复测。 |
 | 内屏亮度 | ✅ | 已修复开局亮度偏低 |
 | `Fn` 亮度快捷键 | ✅ | BrightnessKeys |
 | 声卡（扬声器 / 耳机） | ✅ | ALC257 |
@@ -62,12 +62,12 @@
 | 问题 | 现状 / 处理 |
 |------|------------|
 | 浏览器播放部分在线视频偶尔导致 GPU 卡死 | 1.4.0 已大幅降低发生频率，本机实测 App Store 未再卡死，腾讯会议摄像头正常。 |
-| 长时间睡眠耗电 | 1.4.8 短时实测未再出现高频循环唤醒，但睡眠深度仍有波动，整夜耗电尚未验证。 |
+| 长时间睡眠耗电 | 本机短时电池合盖正常，`SLP_S0` 驻留仍为 0。接电时曾出现 EC 循环唤醒，1.5.1 的接电和整夜待机尚未复测。 |
 | 扩展设备唤醒 | 为减少异常自动唤醒，部分扩展设备的唤醒能力受到限制；建议优先使用电源键唤醒。 |
 
 ## 5. WEX（WhateverXe）改进点
 
-本版基于 [WhateverXe 0.8.5](https://github.com/b00t0x/WhateverXe/releases/tag/0.8.5)，使用 [wex-modified-edition 0.8.5 eDP 修复版](https://github.com/xiananliu/wex-modified-edition/releases/tag/0.8.5-edp-fix)。下表列出 Dynabook G83 的显示修正。
+本版基于 [WhateverXe 0.8.6](https://github.com/b00t0x/WhateverXe/releases/tag/0.8.6)，使用 [wex-modified-edition 0.8.6](https://github.com/xiananliu/wex-modified-edition/releases/tag/0.8.6)。下表列出 Dynabook G83 的显示修正。
 
 | 解决的问题 | 启动参数 |
 |-----------|---------|
@@ -75,9 +75,8 @@
 | 驱动接管时因异常显示时钟导致内屏黑屏 | `-wex-cdclk-sanitize` |
 | Tiger Lake 内屏使用 eDP 速率表时，驱动接管后黑屏 | `-wex-edp-rate-auto`，1.5.0 起默认启用 |
 | 开机亮度偏低 | `-wex-blfix` |
-| 长时间熄屏后内屏无法恢复 | `-wex-dcoff`，默认不启用，遇到此问题可单独测试 |
 
-1.4.0 已移除上一版自行实现的 GPU 修复和实验性 eDP 训练补丁。后续 GPU 稳定性修复将随 WhateverXe 上游版本同步。
+0.8.6 采用上游的显示省电状态恢复。从旧版升级时，如果曾手动启用 `-wex-dcoff`，可移除该参数。
 
 ## 6. 使用说明
 
@@ -91,7 +90,7 @@
    - 旧版的 `sleep 0` 关闭了空闲自动睡眠。若也想恢复自动睡眠，可执行 `sudo pmset -a sleep 1`，为电池和接电模式启用空闲睡眠计时。也可以用 `-b`（电池）或 `-c`（接电）单独设置。
    - `hibernatemode` 保持为 `0` 即可，旧版已设过的用户无需重复执行。这个值关闭写盘休眠，Deep Idle 仍可用。
 
-   1.4.8 已改善此前的高频循环唤醒。更新后先保存工作，在电池供电下做短时睡眠测试，并优先使用电源键唤醒；确认正常后再观察较长时间的待机耗电。使用本次修复需同步更新完整 EFI 配置，不能仅替换一个驱动；升级前请保留自己的机器标识信息。硬件 `SLP_S0` 驻留计数仍为 0，不能仅凭这一项判断整机待机功耗。
+   1.5.1 默认加入 `-s0ixd3`，用于让无驱动的 PCI 端点保持在 D3hot。若从 1.5.0 合并升级，请同时更新两个 kext 和该启动参数，并保留自己的机器标识信息。更新后可以先用电池供电做短时合盖测试，确认能正常唤醒后再观察长时间待机耗电。
 
 ## 7. 关联项目
 
@@ -104,7 +103,7 @@
 | [WhateverXe Graphics](https://github.com/b00t0x/WhateverXe-Graphics) | 核显运行组件（首次进系统必装，见使用说明第 4 条） |
 | [wex-modified-edition](https://github.com/xiananliu/wex-modified-edition) | 本机使用的 WhateverXe 下游修改版（驱动改进细节见其 README） |
 | [VirtualSMC](https://github.com/acidanthera/VirtualSMC) | SMC 模拟（含电池/传感器插件） |
-| [S0ixStandby](https://github.com/labrouss/S0ixStandby) | Deep Idle 睡眠与唤醒（v0.5.15，上游预发布版，BSD-3-Clause，许可见 [LICENSE](EFI/OC/Kexts/S0ixStandby.kext/Contents/Resources/LICENSE)） |
+| [S0ixStandby](https://github.com/labrouss/S0ixStandby) | Deep Idle 睡眠与唤醒（v0.5.19，上游预发布版，BSD-3-Clause，许可见 [LICENSE](EFI/OC/Kexts/S0ixStandby.kext/Contents/Resources/LICENSE)） |
 | [AppleALC](https://github.com/acidanthera/AppleALC) | 声卡驱动 |
 | [SimpleHDA](https://github.com/laobamac/SimpleHDA) | macOS Tahoe 原版 AppleHDA 恢复插件（1.0.2，仅在对应系统加载） |
 | [TGLDmic](https://github.com/labrouss/TGLDmic) | Tiger Lake 数字麦克风驱动（BSD-3-Clause；版权归 labrouss 与 TGLDmic contributors；EFI 内含 kext，系统内需安装 HAL pkg） |
@@ -120,4 +119,4 @@
 
 ## 8. 版本与更新
 
-EFI 目录每次更新会自动打 tag 并发布到 [Releases](https://github.com/xiananliu/g83-11gen-hackintosh-tahoe-efi/releases)（附打包好的 EFI zip 与校验文件），变更见各 release 说明与提交记录。
+`main` 上更新 `VERSION` 后会自动打 tag 并发布到 [Releases](https://github.com/xiananliu/g83-11gen-hackintosh-tahoe-efi/releases)（附打包好的 EFI zip 与校验文件），变更见各 release 说明与提交记录。
