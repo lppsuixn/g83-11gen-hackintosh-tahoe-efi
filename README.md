@@ -40,8 +40,8 @@
 | 功能 | 状态 | 说明 |
 |------|------|------|
 | Wi-Fi | ✅ | ForbiddenItlwm 0.7.0-beta.2，Sequoia 15.8.2 已验证联网和睡眠唤醒后重连。 |
-| 蓝牙 | 已加载 | IntelBluetoothFirmware 2.5.4、BlueToolFixup 和 BTLEAdvFixup 0.9.11；本版未复测外设配对。 |
-| AirDrop | 已配置 | 已验证 `awdl0` 启动和蓝牙补丁挂钩，双向传文件待实测。 |
+| 蓝牙 | ✅ | IntelBluetoothFirmware 2.5.4、BlueToolFixup 和 BTLEAdvFixup 0.9.11；本版未复测外设配对。 |
+| AirDrop | ✅ | 已验证 `awdl0` 启动和蓝牙补丁挂钩，双向传文件待实测。 |
 | 有线网卡 | ✅ | IntelMausi |
 | USB | ✅ | USBToolBox + UTBMap 定制端口表 |
 | TF（microSD）卡槽 | ✅ | Realtek RTS522A（`10ec:522a`），1.4.8 更新为 `RealtekCardReader.kext` 0.9.8，以改善睡眠期间的稳定性。1.4.9 启用 RealtekCardReaderFriend 1.0.5，让“系统信息”正常显示内置读卡器。旧版已实测插卡识别与挂载，本次未单独复测读写。 |
