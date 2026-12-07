@@ -36,12 +36,12 @@
 
 ## 4. 核显 / 睡眠启动参数（`boot-args` 额外追加）
 
-在上游 `1.5.2` 默认参数：
-`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixwifipm`
+在上游 `1.5.2` 默认参数基础上，额外调整如下：
+- **追加**：`-nodisplaysleepDC6`、`-s0ixlans0ix`
+- **移除**：`-s0ixwifipm`（避免 `S0ixStandby` 睡眠时强行断电 CNVi Wi-Fi 与 `ForbiddenItlwm` 冲突导致开盖 `Idle Sleep` 唤醒黑屏卡死）
 
-额外保留：
-- `-nodisplaysleepDC6`
-- `-s0ixlans0ix`
+最终 `boot-args`：
+`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -nodisplaysleepDC6 -s0ixlans0ix`
 
 ---
 
