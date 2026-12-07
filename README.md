@@ -6,7 +6,7 @@
 
 东芝 dynabook G83/HS（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Sequoia（15.8.x）与 macOS Tahoe（26.7+）。基于 OpenCore 1.0.8 RELEASE。
 
-**1.5.2 核显、无线和睡眠更新**：更新到 Dynabook WhateverXe 0.8.7、ForbiddenItlwm 0.7.0-beta.2、BTLEAdvFixup 0.9.11、IntelBluetoothFirmware 2.5.4 和 S0ixStandby 0.6.22。核显配套 Graphics 0.4.6。详见 [1.5.2 更新说明](docs/releases/1.5.2.md)。
+**1.5.3 睡眠与 ACPI 修复**。移除可能导致开盖空闲睡眠卡死的 Wi-Fi 电源管理参数，并修复部分 G83/HS 上导致 `kernel_task` 占满一核的 ACPI 中断风暴。详见 [1.5.3 更新说明](docs/releases/1.5.3.md)。
 
 ## 1. 最低系统要求
 
@@ -17,8 +17,8 @@
 | macOS Sequoia | 15.8.x |
 | macOS Tahoe | 26.7 或更新 |
 
-- Tahoe：上游 WhateverXe 对 Tahoe 的门槛即 26.7+（本机旧版 EFI 已在 26.7.2 验证，1.5.2 尚未复测 Tahoe）
-- Sequoia：本版在 macOS 15.8.2 实测
+- Tahoe：WhateverXe 要求 26.7+。本机旧版 EFI 已在 26.7.2 验证，1.5.3 尚未复测。
+- Sequoia：1.5.2 已在 macOS 15.8.2 验证，用户在 15.8.3 分别验证了 1.5.3 的两项修复。
 - OpenCore 1.0.8 RELEASE 或等价版本
 
 ## 2. 机型信息
@@ -46,7 +46,7 @@
 | USB | ✅ | USBToolBox + UTBMap 定制端口表 |
 | TF（microSD）卡槽 | ✅ | Realtek RTS522A（`10ec:522a`），1.4.8 更新为 `RealtekCardReader.kext` 0.9.8，以改善睡眠期间的稳定性。1.4.9 启用 RealtekCardReaderFriend 1.0.5，让“系统信息”正常显示内置读卡器。旧版已实测插卡识别与挂载，本次未单独复测读写。 |
 | 内屏（息屏）唤醒 | ✅ | 旧版已验证熄屏恢复，1.5.2 的长时间熄屏场景待复测。 |
-| 睡眠唤醒 | ✅ | 本机 Sequoia 15.8.2 已验证同源码本地 WEX 构建下的电池合盖睡眠和唤醒。接电合盖及长时间待机待复测。 |
+| 睡眠唤醒 | ✅ | 1.5.2 已在 Sequoia 15.8.2 验证电池合盖睡眠和唤醒。用户在 15.8.3 上移除 `-s0ixwifipm` 后，连续两次开盖空闲睡眠均正常唤醒。 |
 | 内屏亮度 | ✅ | 已修复开局亮度偏低 |
 | `Fn` 亮度快捷键 | ✅ | BrightnessKeys |
 | 声卡（扬声器 / 耳机） | ✅ | ALC257 |
@@ -91,7 +91,7 @@
    - 旧版的 `sleep 0` 关闭了空闲自动睡眠。若也想恢复自动睡眠，可执行 `sudo pmset -a sleep 1`，为电池和接电模式启用空闲睡眠计时。也可以用 `-b`（电池）或 `-c`（接电）单独设置。
    - `hibernatemode` 保持为 `0` 即可，旧版已设过的用户无需重复执行。这个值关闭写盘休眠，Deep Idle 仍可用。
 
-   本版睡眠参数为 `-s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixwifipm`。本机未识别到可用 ISH，ISH 两项参数未生效。AirDrop 使用 `-btleadv` 和对应系统的 BTLEAdvFixup，`IntelBTPatcher.kext` 在配置中停用。
+   本版睡眠参数为 `-s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0`。本机未识别到可用 ISH，ISH 两项参数未生效。AirDrop 使用 `-btleadv` 和对应系统的 BTLEAdvFixup，`IntelBTPatcher.kext` 在配置中停用。
 
 ## 7. 关联项目
 
