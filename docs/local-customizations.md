@@ -1,8 +1,8 @@
-# 本地定制说明（基于上游 EFI 1.5.2）
+# 本地定制说明（基于上游 EFI 1.5.4）
 
-本文档记录在 `upstream`（`xiananliu/g83-11gen-hackintosh-tahoe-efi` `1.5.2`）基础上，针对本机（Dynabook G83/HS / i5-1135G7 / macOS Sequoia 15.8.3）额外保留与新增的定制项，方便后续升级上游版本时合并对齐。
+本文档记录在 `upstream`（`xiananliu/g83-11gen-hackintosh-tahoe-efi` `1.5.4`）基础上，针对本机（Dynabook G83/HS / i5-1135G7 / macOS Sequoia 15.8.3）额外保留与新增的定制项，方便后续升级上游版本时合并对齐。
 
-> 注：仓库内 `EFI/OC/config.plist` 的 `PlatformInfo -> Generic` 三码已脱敏；同步到实机 `disk0s1` 引导分区时需保留本机 `SystemSerialNumber`、`SystemUUID`、`MLB` 与 `ROM`。
+> 注：上游 `1.5.3` / `1.5.4` 已合入 `_L6F -> XL6F`（PR #15）与 `DeepIdleInputWake 1.1.1`。仓库内 `EFI/OC/config.plist` 的 `PlatformInfo -> Generic` 三码已脱敏；同步到实机 `disk0s1` 引导分区时需保留本机 `SystemSerialNumber`、`SystemUUID`、`MLB` 与 `ROM`。
 
 ---
 
@@ -27,33 +27,25 @@
 
 ---
 
-## 3. 消除 `GPE 0x6F` 中断风暴
+## 3. 核显 / 睡眠启动参数（`boot-args` 额外调整）
 
-- **ACPI Patch**：`GPE _L6F to XL6F (pair with SSDT-NO6F.aml)`（`Enabled: True`）
-- **保留文件**：`EFI/OC/ACPI/SSDT-NO6F.aml`（当前在 `ACPI -> Add` 中为 `Enabled: False`，仅通过 `_L6F -> XL6F` 重命名即可屏蔽异常 GPE 0x6F 风暴）
-
----
-
-## 4. 核显 / 睡眠启动参数（`boot-args` 额外追加）
-
-在上游 `1.5.2` 默认参数基础上，额外调整如下：
-- **追加**：`-nodisplaysleepDC6`、`-s0ixlans0ix`
-- **移除**：`-s0ixwifipm`（避免 `S0ixStandby` 睡眠时强行断电 CNVi Wi-Fi 与 `ForbiddenItlwm` 冲突导致开盖 `Idle Sleep` 唤醒黑屏卡死）
+在上游 `1.5.4` 默认参数基础上，额外调整如下：
+- **追加**：`-nodisplaysleepDC6`
+- **移除**：`-s0ixwifipm`（避免 `S0ixStandby` 睡眠时从外部强行置 PCI D3hot 与 `ForbiddenItlwm` 冲突导致开盖 `Idle Sleep` 卡死）
 
 最终 `boot-args`：
-`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -nodisplaysleepDC6 -s0ixlans0ix`
+`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixlans0ix -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixlanphyreach -s0ixlanpm -itlwmlidwake -nodisplaysleepDC6`
 
 ---
 
-## 5. 额外内核扩展（`Kernel -> Add`）
+## 4. 额外内核扩展（`Kernel -> Add`）
 
-在上游 `1.5.2` 基础上额外保留：
+在上游 `1.5.4` 基础上额外保留：
 - `CPUFriend.kext`（`1.3.0`）+ `CPUFriendDataProvider.kext`（`EPP=0xC0` 省电调优，适配 `MacBookPro16,2` / `i5-1135G7`）
-- `DeepIdleInputWake.kext`（`1.1.1`）：支持从 Deep Idle 通过内置键盘/触控板唤醒（配合停用 `SSDT-G83-PWRWAKE.aml` 避免 EC `GPE 0x6E` 唤醒异常）
 
 ---
 
-## 6. macOS 系统电源设置参考（`pmset`）
+## 5. macOS 系统电源设置参考（`pmset`）
 
-- `standby 0`、`powernap 0`、`tcpkeepalive 0`、`proximitywake 0`
+- `hibernatemode 0`（并删除 `/var/vm/sleepimage`）、`standby 0`、`powernap 0`、`tcpkeepalive 0`、`proximitywake 0`
 - 电池下 `sleep 1`、`displaysleep 2`；AC 电源下 `sleep 0`、`displaysleep 5`
