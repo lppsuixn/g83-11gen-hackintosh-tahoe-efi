@@ -30,17 +30,18 @@
 ## 3. 核显 / 睡眠启动参数（`boot-args` 额外调整）
 
 在上游 `1.5.4` 默认参数基础上，额外调整如下：
-- **追加**：`-nodisplaysleepDC6`
+- **追加**：`-nodisplaysleepDC6`、`-s0ixtpmidle`（配合 `S0ixStandby v0.10.2` 释放固件 TPM / CSME）
 - **移除**：`-s0ixwifipm`（避免 `S0ixStandby` 睡眠时从外部强行置 PCI D3hot 与 `ForbiddenItlwm` 冲突导致开盖 `Idle Sleep` 卡死）
 
 最终 `boot-args`：
-`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixlans0ix -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixlanphyreach -s0ixlanpm -itlwmlidwake -nodisplaysleepDC6`
+`-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-edp-rate-auto -wex-blfix -wex-hdmi-clock600 -wex-hdmi-scdc-write -tgldmic -s0ixd3 -btleadv -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixlans0ix -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixlanphyreach -s0ixlanpm -itlwmlidwake -nodisplaysleepDC6 -s0ixtpmidle`
 
 ---
 
 ## 4. 额外内核扩展（`Kernel -> Add`）
 
-在上游 `1.5.4` 基础上额外保留：
+在上游 `1.5.4` 基础上额外保留/升级：
+- `S0ixStandby.kext` 升级至 **`v0.10.2`**（包含 G83/HS I219 `S0ix exit` 修复与 `-s0ixtpmidle`）
 - `CPUFriend.kext`（`1.3.0`）+ `CPUFriendDataProvider.kext`（`EPP=0xC0` 省电调优，适配 `MacBookPro16,2` / `i5-1135G7`）
 
 ---
